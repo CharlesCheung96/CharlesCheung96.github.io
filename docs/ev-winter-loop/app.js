@@ -52,18 +52,33 @@ function selectedRoutes(){
   return pick==='all'||key===pick;
  })
 }
+// The published path is copied at confirmation time; never infer traveled roads from today's plan.
+function completedLines(progress,day){
+ if(!Array.isArray(progress?.completed))return [];
+ return progress.completed.flatMap(c=>{
+  if(!c||!/^d[1-5]$/.test(c.day)||(day!=='all'&&day!==c.day))return [];
+  const g=c.geo;
+  if(!g||g.type!=='LineString'||!Array.isArray(g.coordinates)||g.coordinates.length<2||
+   !g.coordinates.every(p=>Array.isArray(p)&&p.length===2&&Number.isFinite(p[0])&&Number.isFinite(p[1])&&Math.abs(p[0])<=180&&Math.abs(p[1])<=90))return [];
+  return [{geo:g,approximate:c.approximate===true,label:typeof c.label==='string'?c.label:''}];
+ });
+}
 function drawMap(force=true){
  const entries=selectedRoutes();const stations=DATA.plan.stations.filter(x=>pick==='all'||x.day===pick);
- const shown=DATA.progress?.completed??[];
+ const shown=use('#done')?completedLines(DATA.progress,pick):[];
  const day=DATA.plan.days.find(x=>x.id===pick);const nearby=new Map();
  if(!map){
   const f=qs('#fallback');f.hidden=false;f.replaceChildren();
   const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 700 490');
-  const all=entries.flatMap(([,x])=>x.geo.coordinates);let xl=108,xh=119,yl=38,yh=46;
+  const all=[...entries.flatMap(([,x])=>x.geo.coordinates),...shown.flatMap(x=>x.geo.coordinates)];let xl=108,xh=119,yl=38,yh=46;
   if(all.length){xl=Math.min(...all.map(p=>p[0]))-.1;xh=Math.max(...all.map(p=>p[0]))+.1;yl=Math.min(...all.map(p=>p[1]))-.1;yh=Math.max(...all.map(p=>p[1]))+.1}
   const xy=([lon,lat])=>[26+(lon-xl)/(xh-xl)*648,27+(yh-lat)/(yh-yl)*436];const node=(type,attrs)=>{const z=document.createElementNS(svg.namespaceURI,type);for(const [k,v] of Object.entries(attrs))z.setAttribute(k,v);return z};
   for(const [k,r] of entries){const path=node('polyline',{points:r.geo.coordinates.map(xy).map(p=>p.join(',')).join(' '),fill:'none',stroke:COLORS[k]??'#454a50','stroke-width':4});if(k[0]==='a'||r.schematic)path.setAttribute('stroke-dasharray','5 5');svg.append(path)}
-  if(use('#done'))for(const c of shown){if(pick!=='all'&&pick!==c.day)continue;const r=DATA.geo.routes[c.route];for(const i of c.legs??[]){const l=r?.legs?.[i];if(l?.geo?.coordinates)svg.append(node('polyline',{points:l.geo.coordinates.map(xy).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#087c4a','stroke-width':6}))}}
+  for(const c of shown){
+   const line=node('polyline',{points:c.geo.coordinates.map(xy).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#078548','stroke-width':6});
+   if(c.approximate)line.setAttribute('stroke-dasharray','7 5');
+   const label=node('title',{});label.textContent=(c.approximate?'已完成走廊（位置示意）':'已确认走完')+(c.label?' · '+c.label:'');line.append(label);svg.append(line);
+  }
   if(use('#chargers'))for(const name of new Set(stations.map(s=>s.near))){const p=DATA.plan.weatherPoints[name];if(!p)continue;const [x,y]=xy([p[1],p[0]]);if(x<0||y<0||x>700||y>490)continue;const c=node('circle',{cx:x,cy:y,r:4,fill:'#143a47',stroke:'white'});const t=node('text',{x:x+5,y:y+4,'font-size':11,fill:'#132e3b'});t.textContent=name;svg.append(c,t)}
   f.append(svg);qs('#mapstatus').textContent='互动底图未加载；已显示当前筛选的线路示意。';return
  }
@@ -73,11 +88,8 @@ function drawMap(force=true){
   for(const l of r.legs?.length?r.legs:[r]){if(!isAlt)L.geoJSON(l.geo,{interactive:false,style:{color:'#fff',opacity:.94,weight:10}}).addTo(drawn);const layer=L.geoJSON(l.geo,{style:{color:COLORS[k]??'#454a50',opacity:isAlt ? .85 : 1,weight:isAlt?5:6,lineJoin:'round',dashArray:isAlt||l.schematic?'9 7':null}});
   layer.bindTooltip(safe(day?.title??label[k]??'备用路线')+(l.schematic?' · 高速走廊示意':'')).addTo(drawn)}
  }
- if(use('#done'))for(const c of shown){
-  if(pick!=='all'&&pick!==c.day)continue;const r=DATA.geo.routes[c.route];
-  for(const i of c.legs??[]){const l=r?.legs?.[i];if(l?.geo?.coordinates)L.geoJSON(l.geo,{style:{color:'#078548',weight:7}}).bindTooltip('已确认走完').addTo(drawn)}
-  if(c.geo?.coordinates)L.geoJSON(c.geo,{style:{color:'#078548',weight:7}}).bindTooltip('已确认走完').addTo(drawn)
- }
+ for(const c of shown)L.geoJSON(c.geo,{style:{color:'#078548',weight:7,dashArray:c.approximate?'7 5':null}})
+  .bindTooltip(safe((c.approximate?'已完成走廊（位置示意）':'已确认走完')+(c.label?' · '+c.label:''))).addTo(drawn);
  if(use('#chargers')){
   const groups={};for(const s of stations){const key=s.group??s.near;const a=groups[key]??[];a.push(s);groups[key]=a}
   for(const [n,ss] of Object.entries(groups)){
