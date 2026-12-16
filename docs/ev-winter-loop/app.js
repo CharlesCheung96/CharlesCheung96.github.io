@@ -1,0 +1,108 @@
+'use strict';
+const qs=(s)=>document.querySelector(s);
+const txt=(tag,value,cls)=>{const n=document.createElement(tag);n.textContent=value??'';if(cls)n.className=cls;return n};
+const anchor=(url,label)=>{const a=txt('a',label);a.href=url;a.rel='noopener noreferrer';a.target='_blank';return a};
+const DATA={};
+const COLORS={d1:'#146fbc',d2:'#b3570b',d3:'#7441b6',d4:'#a63868',d5:'#00807d'};
+const label={a1:'备用：经集宁（首日）',a2:'备用：集宁至二连',a5:'备用：从多伦回京',a4:'备用：多伦止步'};
+const field=['temperature_2m_min','temperature_2m_max','snowfall_sum','wind_gusts_10m_max','weather_code'];
+let pick='all',map=null,drawn=null,first=true,liveWx=null;
+const use=(s)=>qs(s).checked;
+const rowDate=(d)=>d.slice(5).replace('-', '/');
+const amap=(s)=>'https://uri.amap.com/search?keyword='+encodeURIComponent(s)+'&src=ev-trip&callnative=0';
+const safe=(x)=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function wxDesc(c){return c==null?'—':c===0?'晴':c<=3?'多云 / 阴':c<=48?'雾':(c>=71&&c<=77||c>=85&&c<=86)?'降雪':c>=95?'雷暴':c===56||c===57||c===66||c===67?'冻雨':c>=51&&c<=82?'有降水':'有天气变化'}
+function json(path){return fetch(path,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(path);return r.json()})}
+function datesBetween(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
+function bjDate(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
+function values(points,response){
+ const b=Array.isArray(response)?response:[response]; const z={};
+ points.forEach(([name],i)=>{z[name]={};const d=b[i]?.daily;if(!d?.time)return;d.time.forEach((k,j)=>{z[name][k]=Object.fromEntries(field.map(f=>[f,d[f]?.[j]??null]))})});return z;
+}
+function renderWx(){
+ if(!DATA.plan)return;
+ const current=liveWx??DATA.weather;
+ qs('#wxstatus').textContent=current?.fetched_at?'模型数据取得时间（北京时间）：'+new Date(current.fetched_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+(liveWx?' · 本次页面实时读取':' · 已保存快照'):'逐日数据暂未取得；仅显示国家气候中心区域趋势。';
+ const tab=txt('table');const head=txt('tr');['日期','节点','天气 / 最低—最高','降雪','阵风','参考级别'].forEach(s=>head.append(txt('th',s)));tab.append(head);
+ const today=current?.model_date??bjDate();for(const d of DATA.plan.days.filter(x=>pick==='all'||pick===x.id)){
+  for(const n of d.weather){const x=current?.data?.[n]?.[d.date], lead=datesBetween(today,d.date);
+   const range=x?.temperature_2m_min!=null&&x?.temperature_2m_max!=null?wxDesc(x.weather_code)+' · '+Math.round(x.temperature_2m_min)+' / '+Math.round(x.temperature_2m_max)+' °C':'—';
+   const row=txt('tr');[rowDate(d.date),n,range,x?.snowfall_sum==null?'—':x.snowfall_sum.toFixed(1)+' cm',x?.wind_gusts_10m_max==null?'—':Math.round(x.wind_gusts_10m_max)+' km/h',!x||range==='—'?'未覆盖':lead>=7?'远期趋势':lead<0?'此前预报':'近 7 天预报'].forEach((q,i)=>{row.append(txt('td',q,i===4&&x?.wind_gusts_10m_max>=50?'puff':null))});tab.append(row);
+  }
+ }qs('#wx').replaceChildren(tab);
+}
+async function refreshWeather(){
+ const b=qs('#refresh');b.disabled=true;let old=b.textContent;b.textContent='读取中…';
+ try{const entries=Object.entries(DATA.plan.weatherPoints);
+  const url=new URL('https://api.open-meteo.com/v1/forecast');url.search=new URLSearchParams({latitude:entries.map(([,p])=>p[0]).join(','),longitude:entries.map(([,p])=>p[1]).join(','),timezone:'Asia/Shanghai',forecast_days:'16',daily:field.join(',')});
+  const x=await json(url),a=Array.isArray(x)?x[0]:x;if(!a?.daily?.time?.length)throw Error('no forecast');liveWx={fetched_at:new Date().toISOString(),model_date:a.daily.time[0],data:values(entries,x)};renderWx();
+ }catch{renderWx();qs('#wxstatus').textContent+=' · 实时刷新失败，保留已有数据。'}finally{b.disabled=false;b.textContent=old}
+}
+function selectedRoutes(){
+ const src=DATA.geo.routes;
+ return Object.entries(src).filter(([key,r])=>{
+  if(!r.geo||!r.geo.coordinates?.length)return false;
+  if(key.startsWith('a'))return use('#alt')&&(pick==='all'||pick==='d'+key.slice(1));
+  return pick==='all'||key===pick;
+ })
+}
+function drawMap(force=true){
+ const entries=selectedRoutes();const stations=DATA.plan.stations.filter(x=>pick==='all'||x.day===pick);
+ const shown=DATA.progress?.completed??[];
+ if(!map){
+  const f=qs('#fallback');f.hidden=false;f.replaceChildren();
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox','0 0 700 490');
+  const all=entries.flatMap(([,x])=>x.geo.coordinates);let xl=108,xh=119,yl=38,yh=46;
+  if(all.length){xl=Math.min(...all.map(p=>p[0]))-.1;xh=Math.max(...all.map(p=>p[0]))+.1;yl=Math.min(...all.map(p=>p[1]))-.1;yh=Math.max(...all.map(p=>p[1]))+.1}
+  const xy=([lon,lat])=>[26+(lon-xl)/(xh-xl)*648,27+(yh-lat)/(yh-yl)*436];const node=(type,attrs)=>{const z=document.createElementNS(svg.namespaceURI,type);for(const [k,v] of Object.entries(attrs))z.setAttribute(k,v);return z};
+  for(const [k,r] of entries){const path=node('polyline',{points:r.geo.coordinates.map(xy).map(p=>p.join(',')).join(' '),fill:'none',stroke:COLORS[k]??'#454a50','stroke-width':4});if(k[0]==='a'||r.schematic)path.setAttribute('stroke-dasharray','5 5');svg.append(path)}
+  if(use('#done'))for(const c of shown){const r=DATA.geo.routes[c.route];for(const i of c.legs??[]){const l=r?.legs?.[i];if(l?.geo?.coordinates)svg.append(node('polyline',{points:l.geo.coordinates.map(xy).map(p=>p.join(',')).join(' '),fill:'none',stroke:'#087c4a','stroke-width':6}))}}
+  if(use('#chargers'))for(const name of new Set(stations.map(s=>s.near))){const p=DATA.plan.weatherPoints[name];if(!p)continue;const [x,y]=xy([p[1],p[0]]);if(x<0||y<0||x>700||y>490)continue;const c=node('circle',{cx:x,cy:y,r:4,fill:'#143a47',stroke:'white'});const t=node('text',{x:x+5,y:y+4,'font-size':11,fill:'#132e3b'});t.textContent=name;svg.append(c,t)}
+  f.append(svg);qs('#mapstatus').textContent='互动底图未加载；已显示当前筛选的线路示意。';return
+ }
+ drawn?.remove();drawn=L.featureGroup().addTo(map);
+ const order=[...entries].sort((a,b)=>Number(a[0][0]==='d')-Number(b[0][0]==='d'));
+ for(const [k,r] of order){const isAlt=k[0]==='a',day=DATA.plan.days.find(d=>d.id===k);
+  for(const l of r.legs?.length?r.legs:[r]){const layer=L.geoJSON(l.geo,{style:{color:COLORS[k]??'#454a50',opacity:isAlt ? .72 : .90,weight:isAlt?4:5,dashArray:isAlt||l.schematic?'7 6':null}});
+  layer.bindTooltip(safe(day?.title??label[k]??'备用路线')+(l.schematic?' · 高速走廊示意':'')).addTo(drawn)}
+ }
+ if(use('#done'))for(const c of shown){
+  if(pick!=='all'&&pick!==c.day)continue;const r=DATA.geo.routes[c.route];
+  for(const i of c.legs??[]){const l=r?.legs?.[i];if(l?.geo?.coordinates)L.geoJSON(l.geo,{style:{color:'#078548',weight:7}}).bindTooltip('已确认走完').addTo(drawn)}
+  if(c.geo?.coordinates)L.geoJSON(c.geo,{style:{color:'#078548',weight:7}}).bindTooltip('已确认走完').addTo(drawn)
+ }
+ if(use('#chargers')){
+  const groups={};for(const s of stations){const key=s.group??s.near;const a=groups[key]??[];a.push(s);groups[key]=a}
+  for(const [n,ss] of Object.entries(groups)){
+   const pos=ss.length===1&&ss[0].pin?ss[0].pin:DATA.plan.weatherPoints[ss[0].near];if(!pos)continue;const list=txt('div');list.append(txt('strong',n+' · 充电候选'),txt('p','地图为镇区/服务区参考位置，导航按站名核对。','small'));
+   for(const s of ss){const p=txt('p');p.append(anchor(amap(s.q),s.name),document.createElement('br'),txt('small',s.status));list.append(p)}
+   L.marker(pos,{icon:L.divIcon({className:'cluster-pin',html:'⚡',iconSize:[23,23]}),title:n+'充电候选',alt:n+'充电候选'}).bindPopup(list).addTo(drawn)
+  }
+ }
+ if(force&&drawn.getLayers().length){map.invalidateSize();const b=drawn.getBounds();if(b.isValid())map.fitBounds(b,{padding:[18,18],maxZoom:10})}
+ const count=entries.filter(([,r])=>r.schematic).length;qs('#mapstatus').textContent='滚轮缩放、拖动地图，点线路或 ⚡ 标记可查看。'+(count?' 虚线主线仅示意计划走廊。':' 彩线是规划路径；仅供参考，实际导航为准。');
+}
+function renderSide(){
+ const d=DATA.plan.days.find(x=>x.id===pick);const div=qs('#legs');
+ qs('#title').textContent=d?rowDate(d.date)+' · '+d.title:'线路与补电';
+ div.replaceChildren();
+ if(!d){for(const [i,a] of DATA.plan.days.entries()){const c=txt('div',null,'day-card'),b=txt('button','D'+(i+1));b.addEventListener('click',()=>selectDay(a.id));c.append(b,txt('b',a.title),txt('div',a.roads,'small'));div.append(c)}}
+ else {const r=DATA.geo.routes[d.id];div.append(txt('div',d.roads,'tag'),txt('p',d.note));if(r?.km&&!r.schematic)div.append(txt('p','地图路径约 '+Math.round(r.km)+' 公里，含选定停靠；以当日导航为准。','small'));const h=txt('h3','充电候选');const list=txt('ul',null,'stations');for(const s of DATA.plan.stations.filter(x=>x.day===d.id)){const l=txt('li');l.append(anchor(amap(s.q),s.name),txt('span',' · '+s.status,'small'));if(s.source)l.append(document.createTextNode(' '),anchor(s.source,'来源'));list.append(l)}div.append(h,list)}
+ const pc=qs('#progress');pc.replaceChildren();
+ const p=DATA.progress?.completed??[];if(!p.length)pc.textContent=DATA.progress?.note??'尚无已确认完成的路段。';
+ else for(const x of p){if(pick==='all'||pick===x.day)pc.append(txt('div',x.label))}
+}
+function selectDay(d){pick=d;for(const a of qs('#days').querySelectorAll('button'))a.setAttribute('aria-pressed',String(a.dataset.day===d));drawMap();renderSide();renderWx()}
+async function init(){
+ const [plan,geo,weather,progress]=await Promise.all([json('./plan.json'),json('./geometry.json'),json('./weather.json').catch(()=>null),json('./progress.json').catch(()=>null)]);Object.assign(DATA,{plan,geo,weather,progress});
+ for(const [i,d] of [{id:'all',date:'',title:'全程'},...plan.days].entries()){const b=txt('button',i?'D'+i+' '+rowDate(d.date):'全程');b.dataset.day=d.id;b.title=d.title;b.style.marginRight='4px';b.onclick=()=>selectDay(d.id);qs('#days').append(b)}
+ const trend=qs('#trend');trend.append(anchor(plan.trend.url,plan.trend.source),document.createTextNode('：'+plan.trend.text));
+ for(const s of plan.sources)qs('#sources').append(anchor(s.url,s.name));qs('#sources').append(anchor('https://www.openstreetmap.org/copyright','道路几何 © OpenStreetMap contributors'));
+ for(const [i,d] of plan.days.entries()){const k=txt('span');const sw=txt('i',null,'sw');sw.style.background=COLORS[d.id];k.append(sw,document.createTextNode('D'+(i+1)+' '+rowDate(d.date)));qs('#legend').append(k)}
+ for(const [c,n] of [['#454a50','备用路线（深灰虚线）'],['#078548','已走路段']]){const s=txt('span');const sw=txt('i',null,'sw');sw.style.background=c;s.append(sw,document.createTextNode(n));qs('#legend').append(s)}
+ if(window.L){try{qs('#map').hidden=false;qs('#fallback').hidden=true;map=L.map('map',{scrollWheelZoom:false}).setView([41.9,114.5],6); const tile=L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'});tile.addTo(map);tile.on('tileerror',()=>{qs('#mapstatus').textContent='底图瓦片暂未加载，线路和标记仍可操作。'});}catch{map=null;qs('#map').hidden=true;qs('#fallback').hidden=false}}
+ for(const sel of ['#alt','#chargers','#done'])qs(sel).onchange=()=>drawMap(false);
+ qs('#fit').onclick=()=>selectDay('all');qs('#refresh').onclick=refreshWeather;
+ selectDay('all');void refreshWeather();
+}
+init().catch(()=>{qs('#mapstatus').textContent='行程数据暂时不可用，请刷新。';qs('#wxstatus').textContent='数据载入失败。'});
