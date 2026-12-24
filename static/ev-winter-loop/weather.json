@@ -1,1 +1,636 @@
-{"fetched_at":"2026-12-16T12:10:31+00:00","model_date":"2026-12-16","source_url":"https://open-meteo.com/en/docs","data":{"北京":{"2026-12-30":{"temperature_2m_min":-12.6,"temperature_2m_max":-5.7,"snowfall_sum":0.0,"wind_gusts_10m_max":46.8,"weather_code":0},"2026-12-31":{"temperature_2m_min":-13.9,"temperature_2m_max":-1.0,"snowfall_sum":0.0,"wind_gusts_10m_max":37.4,"weather_code":3}},"张家口":{"2026-12-30":{"temperature_2m_min":-18.6,"temperature_2m_max":-12.0,"snowfall_sum":0.0,"wind_gusts_10m_max":55.8,"weather_code":1},"2026-12-31":{"temperature_2m_min":-19.2,"temperature_2m_max":-7.8,"snowfall_sum":0.21,"wind_gusts_10m_max":35.3,"weather_code":71}},"康保":{"2026-12-30":{"temperature_2m_min":-25.3,"temperature_2m_max":-21.3,"snowfall_sum":0.0,"wind_gusts_10m_max":58.3,"weather_code":2},"2026-12-31":{"temperature_2m_min":-24.0,"temperature_2m_max":-9.4,"snowfall_sum":0.63,"wind_gusts_10m_max":56.5,"weather_code":73}},"化德":{"2026-12-30":{"temperature_2m_min":-24.6,"temperature_2m_max":-20.5,"snowfall_sum":0.0,"wind_gusts_10m_max":60.1,"weather_code":2},"2026-12-31":{"temperature_2m_min":-22.9,"temperature_2m_max":-9.2,"snowfall_sum":0.63,"wind_gusts_10m_max":57.6,"weather_code":71}},"镶黄旗":{"2026-12-30":{"temperature_2m_min":-24.2,"temperature_2m_max":-20.0,"snowfall_sum":0.0,"wind_gusts_10m_max":51.8,"weather_code":3},"2026-12-31":{"temperature_2m_min":-23.1,"temperature_2m_max":-9.0,"snowfall_sum":0.11,"wind_gusts_10m_max":56.9,"weather_code":51}},"朱日和":{"2026-12-30":{"temperature_2m_min":-22.4,"temperature_2m_max":-17.0,"snowfall_sum":0.0,"wind_gusts_10m_max":45.0,"weather_code":1},"2026-12-31":{"temperature_2m_min":-21.4,"temperature_2m_max":-7.9,"snowfall_sum":0.0,"wind_gusts_10m_max":57.6,"weather_code":3}},"赛汉塔拉":{"2026-12-30":{"temperature_2m_min":-23.1,"temperature_2m_max":-16.8,"snowfall_sum":0.0,"wind_gusts_10m_max":46.1,"weather_code":1},"2026-12-31":{"temperature_2m_min":-21.3,"temperature_2m_max":-8.3,"snowfall_sum":0.0,"wind_gusts_10m_max":58.7,"weather_code":3}},"二连浩特":{"2026-12-30":{"temperature_2m_min":-24.2,"temperature_2m_max":-15.9,"snowfall_sum":0.0,"wind_gusts_10m_max":34.9,"weather_code":0},"2026-12-31":{"temperature_2m_min":-22.2,"temperature_2m_max":-9.8,"snowfall_sum":0.0,"wind_gusts_10m_max":46.8,"weather_code":3}},"满都拉图":{"2026-12-30":{"temperature_2m_min":-27.1,"temperature_2m_max":-19.3,"snowfall_sum":0.0,"wind_gusts_10m_max":37.1,"weather_code":1},"2026-12-31":{"temperature_2m_min":-25.9,"temperature_2m_max":-11.7,"snowfall_sum":0.0,"wind_gusts_10m_max":44.6,"weather_code":3}},"别力古台":{"2026-12-30":{"temperature_2m_min":-28.7,"temperature_2m_max":-21.2,"snowfall_sum":0.0,"wind_gusts_10m_max":40.7,"weather_code":1},"2026-12-31":{"temperature_2m_min":-28.0,"temperature_2m_max":-11.4,"snowfall_sum":0.0,"wind_gusts_10m_max":50.4,"weather_code":3}},"锡林浩特":{"2026-12-30":{"temperature_2m_min":-31.0,"temperature_2m_max":-20.5,"snowfall_sum":0.0,"wind_gusts_10m_max":34.2,"weather_code":0},"2026-12-31":{"temperature_2m_min":-30.9,"temperature_2m_max":-9.4,"snowfall_sum":0.63,"wind_gusts_10m_max":55.8,"weather_code":71}},"桑根达来":{"2026-12-30":{"temperature_2m_min":-28.1,"temperature_2m_max":-22.7,"snowfall_sum":0.0,"wind_gusts_10m_max":45.7,"weather_code":2},"2026-12-31":{"temperature_2m_min":-27.6,"temperature_2m_max":-9.6,"snowfall_sum":0.21,"wind_gusts_10m_max":55.4,"weather_code":71}},"多伦":{"2026-12-30":{"temperature_2m_min":-26.0,"temperature_2m_max":-21.3,"snowfall_sum":0.0,"wind_gusts_10m_max":59.4,"weather_code":1},"2026-12-31":{"temperature_2m_min":-25.1,"temperature_2m_max":-8.6,"snowfall_sum":0.0,"wind_gusts_10m_max":55.8,"weather_code":3}},"御道口":{"2026-12-30":{"temperature_2m_min":-28.1,"temperature_2m_max":-23.0,"snowfall_sum":0.0,"wind_gusts_10m_max":56.5,"weather_code":2},"2026-12-31":{"temperature_2m_min":-27.8,"temperature_2m_max":-10.0,"snowfall_sum":0.63,"wind_gusts_10m_max":54.7,"weather_code":71}},"围场":{"2026-12-30":{"temperature_2m_min":-23.1,"temperature_2m_max":-17.6,"snowfall_sum":0.0,"wind_gusts_10m_max":59.4,"weather_code":2},"2026-12-31":{"temperature_2m_min":-21.8,"temperature_2m_max":-8.5,"snowfall_sum":0.21,"wind_gusts_10m_max":48.2,"weather_code":71}},"承德":{"2026-12-30":{"temperature_2m_min":-16.8,"temperature_2m_max":-11.1,"snowfall_sum":0.0,"wind_gusts_10m_max":53.6,"weather_code":0},"2026-12-31":{"temperature_2m_min":-16.5,"temperature_2m_max":-3.8,"snowfall_sum":0.0,"wind_gusts_10m_max":37.4,"weather_code":3}},"张北":{"2026-12-30":{"temperature_2m_min":-25.1,"temperature_2m_max":-20.0,"snowfall_sum":0.0,"wind_gusts_10m_max":69.5,"weather_code":2},"2026-12-31":{"temperature_2m_min":-24.6,"temperature_2m_max":-8.1,"snowfall_sum":0.21,"wind_gusts_10m_max":56.9,"weather_code":71}}}}
+{
+  "fetched_at": "2026-12-24T00:27:58.528567+00:00",
+  "model_date": "2026-12-24",
+  "source_url": "https://open-meteo.com/en/docs",
+  "data": {
+    "北京": {
+      "2026-12-30": {
+        "temperature_2m_min": -5.4,
+        "temperature_2m_max": 3.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 13.3,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -4.4,
+        "temperature_2m_max": 4.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 20.9,
+        "weather_code": 2
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -3.4,
+        "temperature_2m_max": 3.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 17.6,
+        "weather_code": 3
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -5,
+        "temperature_2m_max": 4.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 18,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -4.8,
+        "temperature_2m_max": 5.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 17.3,
+        "weather_code": 2
+      }
+    },
+    "张家口": {
+      "2026-12-30": {
+        "temperature_2m_min": -11.6,
+        "temperature_2m_max": 1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 19.8,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -12.9,
+        "temperature_2m_max": -0.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 28.1,
+        "weather_code": 2
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -11.6,
+        "temperature_2m_max": 0.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 24.5,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -13.4,
+        "temperature_2m_max": 1.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 22.3,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -12.9,
+        "temperature_2m_max": 0.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 22,
+        "weather_code": 2
+      }
+    },
+    "康保": {
+      "2026-12-30": {
+        "temperature_2m_min": -14.5,
+        "temperature_2m_max": -6.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 32,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -14,
+        "temperature_2m_max": -9.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 43.2,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -13.8,
+        "temperature_2m_max": -8.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 36.4,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -13.5,
+        "temperature_2m_max": -3.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.2,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -14.6,
+        "temperature_2m_max": -4.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.4,
+        "weather_code": 2
+      }
+    },
+    "化德": {
+      "2026-12-30": {
+        "temperature_2m_min": -12.5,
+        "temperature_2m_max": -4.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.9,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -13.3,
+        "temperature_2m_max": -8.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 50,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -13.4,
+        "temperature_2m_max": -7.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 43.6,
+        "weather_code": 1
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -12.6,
+        "temperature_2m_max": -2.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 38.5,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -12.3,
+        "temperature_2m_max": -1.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 43.6,
+        "weather_code": 2
+      }
+    },
+    "镶黄旗": {
+      "2026-12-30": {
+        "temperature_2m_min": -13.8,
+        "temperature_2m_max": -6.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 29.2,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -14,
+        "temperature_2m_max": -9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 40.7,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -14.2,
+        "temperature_2m_max": -8.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 36,
+        "weather_code": 1
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -13.5,
+        "temperature_2m_max": -3.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.9,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -9.7,
+        "temperature_2m_max": -2.3,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 53.3,
+        "weather_code": 2
+      }
+    },
+    "朱日和": {
+      "2026-12-30": {
+        "temperature_2m_min": -14.8,
+        "temperature_2m_max": -4.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 25.6,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -13.5,
+        "temperature_2m_max": -6.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.2,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -12.9,
+        "temperature_2m_max": -6.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.6,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -12.2,
+        "temperature_2m_max": -1.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 31.3,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -9.3,
+        "temperature_2m_max": -1.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 60.1,
+        "weather_code": 3
+      }
+    },
+    "赛汉塔拉": {
+      "2026-12-30": {
+        "temperature_2m_min": -14.5,
+        "temperature_2m_max": -5.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 33.1,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -13.4,
+        "temperature_2m_max": -6.9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 40.3,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -12.9,
+        "temperature_2m_max": -6.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 41,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -11.8,
+        "temperature_2m_max": -1.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 38.5,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -8.5,
+        "temperature_2m_max": -2.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 63,
+        "weather_code": 2
+      }
+    },
+    "二连浩特": {
+      "2026-12-30": {
+        "temperature_2m_min": -17,
+        "temperature_2m_max": -6.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 24.5,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -13.9,
+        "temperature_2m_max": -6.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 36,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -14.1,
+        "temperature_2m_max": -6.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 29.5,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -12.9,
+        "temperature_2m_max": -2.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 31,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -10.2,
+        "temperature_2m_max": -2.3,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 56.5,
+        "weather_code": 2
+      }
+    },
+    "满都拉图": {
+      "2026-12-30": {
+        "temperature_2m_min": -18.3,
+        "temperature_2m_max": -11.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 22,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -17.3,
+        "temperature_2m_max": -10.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 26.3,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -17.2,
+        "temperature_2m_max": -10.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 21.6,
+        "weather_code": 3
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -14.7,
+        "temperature_2m_max": -6.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 30.2,
+        "weather_code": 1
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -11.5,
+        "temperature_2m_max": -4.9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 48.2,
+        "weather_code": 2
+      }
+    },
+    "别力古台": {
+      "2026-12-30": {
+        "temperature_2m_min": -20.3,
+        "temperature_2m_max": -11.4,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 29.5,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -19,
+        "temperature_2m_max": -11.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 31.7,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -17.2,
+        "temperature_2m_max": -9.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 28.4,
+        "weather_code": 3
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -15.5,
+        "temperature_2m_max": -7.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.4,
+        "weather_code": 45
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -13.6,
+        "temperature_2m_max": -5.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 52.2,
+        "weather_code": 2
+      }
+    },
+    "锡林浩特": {
+      "2026-12-30": {
+        "temperature_2m_min": -20.6,
+        "temperature_2m_max": -9.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 30.2,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -17.3,
+        "temperature_2m_max": -9.8,
+        "snowfall_sum": 0.21,
+        "wind_gusts_10m_max": 31,
+        "weather_code": 71
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -15.1,
+        "temperature_2m_max": -8,
+        "snowfall_sum": 0.63,
+        "wind_gusts_10m_max": 25.6,
+        "weather_code": 71
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -14.2,
+        "temperature_2m_max": -6.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 27,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -12.5,
+        "temperature_2m_max": -4.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 50.8,
+        "weather_code": 3
+      }
+    },
+    "桑根达来": {
+      "2026-12-30": {
+        "temperature_2m_min": -17.9,
+        "temperature_2m_max": -10.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 29.9,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -16.9,
+        "temperature_2m_max": -11.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 38.5,
+        "weather_code": 3
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -16.4,
+        "temperature_2m_max": -10.8,
+        "snowfall_sum": 0.84,
+        "wind_gusts_10m_max": 29.5,
+        "weather_code": 71
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -15.9,
+        "temperature_2m_max": -8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.6,
+        "weather_code": 1
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -13.3,
+        "temperature_2m_max": -4.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 41.4,
+        "weather_code": 3
+      }
+    },
+    "多伦": {
+      "2026-12-30": {
+        "temperature_2m_min": -15.2,
+        "temperature_2m_max": -6.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.4,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -14.7,
+        "temperature_2m_max": -9.3,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 48.6,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -14.5,
+        "temperature_2m_max": -8.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.8,
+        "weather_code": 3
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -13.5,
+        "temperature_2m_max": -5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 43.6,
+        "weather_code": 1
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -12.4,
+        "temperature_2m_max": -3.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 38.2,
+        "weather_code": 2
+      }
+    },
+    "御道口": {
+      "2026-12-30": {
+        "temperature_2m_min": -20.3,
+        "temperature_2m_max": -9.3,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 27,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -17.3,
+        "temperature_2m_max": -11.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.1,
+        "weather_code": 3
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -15,
+        "temperature_2m_max": -9.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 36,
+        "weather_code": 3
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -15.3,
+        "temperature_2m_max": -7.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 33.1,
+        "weather_code": 3
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -15.6,
+        "temperature_2m_max": -4.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 26.3,
+        "weather_code": 2
+      }
+    },
+    "围场": {
+      "2026-12-30": {
+        "temperature_2m_min": -12.5,
+        "temperature_2m_max": -4.2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 42.5,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -12.1,
+        "temperature_2m_max": -6.1,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 58,
+        "weather_code": 2
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -11.9,
+        "temperature_2m_max": -3.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 37.4,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -10,
+        "temperature_2m_max": -1.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 38.5,
+        "weather_code": 2
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -9.5,
+        "temperature_2m_max": 2,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 35.3,
+        "weather_code": 2
+      }
+    },
+    "承德": {
+      "2026-12-30": {
+        "temperature_2m_min": -8.8,
+        "temperature_2m_max": 2.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 28.8,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -7.5,
+        "temperature_2m_max": 0.7,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 39.2,
+        "weather_code": 2
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -9,
+        "temperature_2m_max": 1.9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 29.9,
+        "weather_code": 0
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -7.9,
+        "temperature_2m_max": 3.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 34.2,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -9,
+        "temperature_2m_max": 4.9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 23.8,
+        "weather_code": 2
+      }
+    },
+    "张北": {
+      "2026-12-30": {
+        "temperature_2m_min": -14.1,
+        "temperature_2m_max": -6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 24.5,
+        "weather_code": 3
+      },
+      "2026-12-31": {
+        "temperature_2m_min": -14.7,
+        "temperature_2m_max": -7.5,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 42.8,
+        "weather_code": 1
+      },
+      "2027-01-01": {
+        "temperature_2m_min": -15.5,
+        "temperature_2m_max": -6.8,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 36,
+        "weather_code": 2
+      },
+      "2027-01-02": {
+        "temperature_2m_min": -14.1,
+        "temperature_2m_max": -3.6,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 32.4,
+        "weather_code": 0
+      },
+      "2027-01-03": {
+        "temperature_2m_min": -12,
+        "temperature_2m_max": -2.9,
+        "snowfall_sum": 0,
+        "wind_gusts_10m_max": 40,
+        "weather_code": 1
+      }
+    }
+  }
+}

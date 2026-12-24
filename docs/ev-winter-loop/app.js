@@ -21,9 +21,36 @@ function wxDesc(c){return c==null?'—':c===0?'晴':c<=3?'多云 / 阴':c<=48?'�
 function json(path){return fetch(path,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error(path);return r.json()})}
 function datesBetween(a,b){return Math.round((Date.parse(b+'T00:00:00Z')-Date.parse(a+'T00:00:00Z'))/86400000)}
 function bjDate(){return new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Shanghai',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
-function values(points,response){
- const b=Array.isArray(response)?response:[response]; const z={};
- points.forEach(([name],i)=>{z[name]={};const d=b[i]?.daily;if(!d?.time)return;d.time.forEach((k,j)=>{z[name][k]=Object.fromEntries(field.map(f=>[f,d[f]?.[j]??null]))})});return z;
+const wxUnits={temperature_2m_min:'°C',temperature_2m_max:'°C',snowfall_sum:'cm',wind_gusts_10m_max:'km/h',weather_code:'wmo code'};
+const wxDate=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v;
+const wxValue=(f,v)=>Number.isFinite(v)&&(f==='weather_code'?Number.isInteger(v)&&v>=0&&v<=99:f==='snowfall_sum'||f==='wind_gusts_10m_max'?v>=0:true)?v:null;
+function weatherSnapshot(points,response,old,fetchedAt){
+ const b=Array.isArray(response)?response:[response], result={};
+ if(b.length!==points.length||!b.length)throw Error('weather point count');
+ let modelDate;
+ const dist=(p,q)=>Math.hypot(p[0]-q.latitude,(p[1]-q.longitude)*Math.cos(p[0]*Math.PI/180));
+ points.forEach(([name,p],i)=>{
+  const q=b[i], d=q?.daily, u=q?.daily_units, t=d?.time;
+  if(!Number.isFinite(q?.latitude)||!Number.isFinite(q?.longitude)||dist(p,q)>.15||points.some(([,other],j)=>j!==i&&dist(other,q)<dist(p,q))||
+   (q.location_id!==undefined&&q.location_id!==i)||q.timezone!=='Asia/Shanghai'||q.utc_offset_seconds!==28800||
+   u?.time!=='iso8601'||field.some(f=>u?.[f]!==wxUnits[f]||!Array.isArray(d?.[f])||d[f].length!==t?.length)||
+   !Array.isArray(t)||!t.length||t.some((v,j)=>!wxDate(v)||(j>0&&datesBetween(t[j-1],v)!==1)))throw Error('weather point/date/unit mismatch');
+  if(modelDate===undefined)modelDate=t[0];
+  if(modelDate!==t[0])throw Error('weather forecast start mismatch');
+  const previous=old?.data?.[name]??{}, z={};
+  const copyOld=k=>{
+   const row=previous[k], stamp=row?._fetched_at??old?.fetched_at, first=row?._model_date??old?.model_date;
+   if(wxDate(k)&&row&&field.some(f=>wxValue(f,row[f])!==null)&&Number.isFinite(Date.parse(stamp))&&wxDate(first))
+    z[k]={...Object.fromEntries(field.map(f=>[f,wxValue(f,row[f])])),_fetched_at:stamp,_model_date:first};
+  };
+  Object.keys(previous).forEach(copyOld);
+  t.forEach((k,j)=>{
+   const row=Object.fromEntries(field.map(f=>[f,wxValue(f,d[f][j])]));
+   if(field.some(f=>row[f]!==null))z[k]=row;
+  });
+  result[name]=z;
+ });
+ return {fetched_at:fetchedAt,model_date:modelDate,source_url:'https://open-meteo.com/en/docs',data:result};
 }
 function renderWx(){
  if(!DATA.plan)return;
@@ -31,9 +58,9 @@ function renderWx(){
  qs('#wxstatus').textContent=current?.fetched_at?'模型数据取得时间（北京时间）：'+new Date(current.fetched_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+(liveWx?' · 本次页面实时读取':' · 已保存快照'):'逐日数据暂未取得；仅显示国家气候中心区域趋势。';
  const tab=txt('table');const head=txt('tr');['日期','节点','天气 / 最低—最高','降雪','阵风','参考级别'].forEach(s=>head.append(txt('th',s)));tab.append(head);
  const today=current?.model_date??bjDate();for(const d of DATA.plan.days.filter(x=>pick==='all'||pick===x.id)){
-  for(const n of d.weather){const x=current?.data?.[n]?.[d.date], lead=datesBetween(today,d.date);
+  for(const n of d.weather){const x=current?.data?.[n]?.[d.date], lead=datesBetween(x?._model_date??today,d.date);
    const range=x?.temperature_2m_min!=null&&x?.temperature_2m_max!=null?wxDesc(x.weather_code)+' · '+Math.round(x.temperature_2m_min)+' / '+Math.round(x.temperature_2m_max)+' °C':'—';
-   const row=txt('tr');[rowDate(d.date),n,range,x?.snowfall_sum==null?'—':x.snowfall_sum.toFixed(1)+' cm',x?.wind_gusts_10m_max==null?'—':Math.round(x.wind_gusts_10m_max)+' km/h',!x||range==='—'?'未覆盖':lead>=7?'远期趋势':lead<0?'此前预报':'近 7 天预报'].forEach((q,i)=>{row.append(txt('td',q,i===4&&x?.wind_gusts_10m_max>=50?'puff':null))});tab.append(row);
+   const row=txt('tr');[rowDate(d.date),n,range,x?.snowfall_sum==null?'—':x.snowfall_sum.toFixed(1)+' cm',x?.wind_gusts_10m_max==null?'—':Math.round(x.wind_gusts_10m_max)+' km/h',(!x?'未覆盖':lead>=7?'远期趋势':lead<0?'此前预报':'近 7 天预报')+(x?._fetched_at?' · 旧快照 '+new Date(x._fetched_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'')].forEach((q,i)=>{row.append(txt('td',q,i===4&&x?.wind_gusts_10m_max>=50?'puff':null))});tab.append(row);
   }
  }qs('#wx').replaceChildren(tab);
 }
@@ -41,7 +68,7 @@ async function refreshWeather(){
  const b=qs('#refresh');b.disabled=true;let old=b.textContent;b.textContent='读取中…';
  try{const entries=Object.entries(DATA.plan.weatherPoints);
   const url=new URL('https://api.open-meteo.com/v1/forecast');url.search=new URLSearchParams({latitude:entries.map(([,p])=>p[0]).join(','),longitude:entries.map(([,p])=>p[1]).join(','),timezone:'Asia/Shanghai',forecast_days:'16',daily:field.join(',')});
-  const x=await json(url),a=Array.isArray(x)?x[0]:x;if(!a?.daily?.time?.length)throw Error('no forecast');liveWx={fetched_at:new Date().toISOString(),model_date:a.daily.time[0],data:values(entries,x)};renderWx();
+  const x=await json(url); liveWx=weatherSnapshot(entries,x,liveWx??DATA.weather,new Date().toISOString());renderWx();
  }catch{renderWx();qs('#wxstatus').textContent+=' · 实时刷新失败，保留已有数据。'}finally{b.disabled=false;b.textContent=old}
 }
 function selectedRoutes(){
@@ -228,7 +255,7 @@ function ensureLeaflet(){
 }
 async function init(){
  const [plan,geo,progress]=await Promise.all([json('./plan.json'),json('./geometry.json'),json('./progress.json').catch(()=>null)]);Object.assign(DATA,{plan,geo,progress});
- void json('./weather.json').then(weather=>{DATA.weather=weather;if(!liveWx)renderWx()}).catch(()=>{});
+ const savedWeather=json('./weather.json').then(weather=>{DATA.weather=weather;if(!liveWx)renderWx()}).catch(()=>{});
  for(const [i,d] of [{id:'all',date:'',title:'全程'},...plan.days].entries()){const b=txt('button',i?'D'+i:'全程');if(i)b.append(txt('small',rowDate(d.date)));b.dataset.day=d.id;b.title=d.title;b.style.setProperty('--day',COLORS[d.id]??'#113f49');b.onclick=()=>selectDay(d.id);qs('#days').append(b)}
  const trend=qs('#trend');trend.append(anchor(plan.trend.url,plan.trend.source),document.createTextNode('：'+plan.trend.text));
  for(const s of plan.sources)qs('#sources').append(anchor(s.url,s.name));qs('#sources').append(anchor('https://www.openstreetmap.org/copyright','道路几何 © OpenStreetMap contributors'));
@@ -236,7 +263,7 @@ async function init(){
  for(const [c,n] of [['#454a50','备用路线（深灰虚线）'],['#078548','已走路段']]){const s=txt('span');const sw=txt('i',null,'sw');sw.style.background=c;s.append(sw,document.createTextNode(n));qs('#legend').append(s)}
  for(const sel of ['#alt','#chargers','#done'])qs(sel).onchange=()=>drawMap(false);
  qs('#fit').onclick=()=>drawMap(true);qs('#refresh').onclick=refreshWeather;
- ensureLeaflet();selectDay(plan.days.some(d=>d.id===pick)?pick:'all');void refreshWeather();
+ ensureLeaflet();selectDay(plan.days.some(d=>d.id===pick)?pick:'all');void savedWeather.then(()=>refreshWeather());
 }
 const initialDay=new URLSearchParams(location.search).get('day');
 if(/^d[1-5]$/.test(initialDay))pick=initialDay;
