@@ -21,58 +21,79 @@
     wind:{label:'阵风',series:[['wind_gusts_10m_max','#6557b5','日最大阵风']],suffix:'km/h'},
     snow:{label:'降雪',series:[['snowfall_sum','#176ea2','日降雪量']],suffix:'cm'}
   };
-  function plot(d,rows){
-    const spec=specs[metric], W=360,H=150,left=29,right=15,top=19,bottom=22,span=W-left-right;
-    const chart=svg('svg',{viewBox:'0 0 '+W+' '+H,class:'wx-chart',role:'group','aria-label':d.title+' · '+spec.label+'沿途图'});
-    const vals=rows.flatMap(r=>spec.series.map(([key])=>r?.[key]).filter(num));
-    let lo=vals.length?Math.min(...vals):0,hi=vals.length?Math.max(...vals):1;
+  // One route-wide plot, one shared scale, fixed left axis and scrollable route points.
+  const STEP=88,H=208,TOP=40,BOTTOM=28,AXIS=43;
+  let lastPick=null;
+  function seriesScale(rows){
+    const spec=specs[metric],values=rows.flatMap(r=>spec.series.map(([k])=>r.wx?.[k]).filter(num));
+    let lo=values.length?Math.min(...values):0,hi=values.length?Math.max(...values):1;
     if(metric!=='temperature')lo=Math.min(lo,0);
-    let interval=metric==='snow'?Math.max(.5,Math.ceil((hi-lo)/3*2)/2):Math.max(metric==='wind'?5:2,Math.ceil((hi-lo)/3/2)*2);
+    const interval=metric==='snow'?Math.max(.5,Math.ceil((hi-lo)/4*2)/2):Math.max(metric==='wind'?5:2,Math.ceil((hi-lo)/4/2)*2);
     lo=Math.floor(lo/interval)*interval;hi=Math.ceil(hi/interval)*interval;if(hi<=lo)hi=lo+interval;
-    const px=i=>left+span*(i+.5)/rows.length;
-    const py=v=>top+(hi-v)/(hi-lo)*(H-top-bottom);
+    return {lo,hi,interval};
+  }
+  const px=i=>(i+.5)*STEP;
+  function plot(rows,days){
+    const spec=specs[metric],W=rows.length*STEP,{lo,hi,interval}=seriesScale(rows),py=v=>TOP+(hi-v)/(hi-lo)*(H-TOP-BOTTOM);
+    const axis=svg('svg',{viewBox:'0 0 '+AXIS+' '+H,class:'wx-axis','aria-hidden':true,width:AXIS,height:H});
+    const chart=svg('svg',{viewBox:'0 0 '+W+' '+H,class:'wx-chart',width:W,height:H,role:'group','aria-label':'全程共享纵轴 · '+spec.label+'沿途图'});
+    axis.append(svg('text',{x:AXIS-7,y:24,'font-size':12,'text-anchor':'end',fill:'#526970','font-weight':600},spec.suffix));
+    days.forEach(({d,start,count},i)=>{
+      const x=start*STEP;
+      chart.append(svg('rect',{x,y:0,width:count*STEP,height:H,fill:i%2?'#f3f7f6':'#ffffff'}));
+      chart.append(svg('rect',{x,y:0,width:count*STEP,height:30,fill:i%2?'#e8f0ed':'#eef5f1'}));
+      chart.append(svg('text',{x:x+11,y:20,'font-size':13,'font-weight':700,fill:COLORS[d.id]??'#115c5f'},'D'+d.id.slice(1)+' · '+rowDate(d.date)+'  '+d.title));
+      if(i)chart.append(svg('line',{x1:x,y1:0,x2:x,y2:H,stroke:'#9bb3b0','stroke-dasharray':'5 4','stroke-width':1}));
+    });
     for(let v=lo;v<=hi+interval/100;v+=interval){
-      const y=py(v);chart.append(svg('line',{x1:left,y1:y,x2:W-right,y2:y,stroke:'#dfe8e5','stroke-width':.8}),svg('text',{x:left-5,y:y+3,'text-anchor':'end','font-size':10,fill:'#65767a'},Number(v.toFixed(2))));
+      const y=py(v);
+      chart.append(svg('line',{x1:0,y1:y,x2:W,y2:y,stroke:v===0?'#839c98':'#dce7e3','stroke-width':v===0?1.5:.9}));
+      axis.append(svg('text',{x:AXIS-6,y:y+4,'text-anchor':'end','font-size':12,fill:'#526970'},Number(v.toFixed(2))));
     }
-    chart.append(svg('text',{x:left-4,y:10,'font-size':10,fill:'#526970'},spec.suffix));
-    rows.forEach((r,i)=>{const state=getState(d.steps[i].id),x=px(i);if(state!=='pending')chart.append(svg('rect',{x:x-12,y:top,width:24,height:H-top-bottom+3,rx:7,fill:state==='visited'?'#ddf5e7':'#edf0f2'}));});
+    axis.append(svg('line',{x1:AXIS-1,y1:0,x2:AXIS-1,y2:H,stroke:'#dfe8e5'}));
+    rows.forEach(({s},i)=>{const state=getState(s.id),x=px(i);if(state!=='pending')chart.append(svg('rect',{x:x-24,y:TOP-4,width:48,height:H-TOP-BOTTOM+10,rx:8,fill:state==='visited'?'#ddf5e7':'#edf0f2'}));});
     for(const [key,color] of spec.series){
       let path='',previous=false;
-      rows.forEach((r,i)=>{const v=r?.[key];if(!num(v)){previous=false;return;}path+=(previous?' L ':' M ')+px(i)+' '+py(v);previous=true;});
-      if(path)chart.append(svg('path',{d:path,fill:'none',stroke:color,'stroke-width':2.6,'stroke-linecap':'round','stroke-linejoin':'round'}));
-      rows.forEach((r,i)=>{const v=r?.[key];if(!num(v))return;const x=px(i),y=py(v);
-        chart.append(svg('circle',{cx:x,cy:y,r:4,fill:color,stroke:'white','stroke-width':1.3}));
-        const offset=metric==='temperature'&&key.endsWith('_min')?13:-8;
-        chart.append(svg('text',{x:Math.max(15,Math.min(W-10,x)),y:y+offset,'text-anchor':'middle','font-size':10,'font-weight':'600',fill:color},Math.round(v*10)/10));
+      rows.forEach(({wx},i)=>{const v=wx?.[key];if(!num(v)){previous=false;return;}path+=(previous?' L ':' M ')+px(i)+' '+py(v);previous=true;});
+      if(path)chart.append(svg('path',{d:path,fill:'none',stroke:color,'stroke-width':2.7,'stroke-linecap':'round','stroke-linejoin':'round'}));
+      rows.forEach(({wx},i)=>{const v=wx?.[key];if(!num(v))return;const x=px(i),y=py(v);
+        chart.append(svg('circle',{cx:x,cy:y,r:5,fill:color,stroke:'white','stroke-width':1.5}));
+        const offset=metric==='temperature'&&key.endsWith('_min')?17:-10;
+        chart.append(svg('text',{x,y:y+offset,'text-anchor':'middle','font-size':12,'font-weight':650,fill:color},Math.round(v*10)/10));
       });
     }
-    rows.forEach((r,i)=>{const s=d.steps[i],x=px(i),width=span/rows.length;
-      const hit=svg('rect',{x:Math.max(0,x-width/2),y:top-13,width:Math.min(W-Math.max(0,x-width/2),width),height:H-top+7,fill:'transparent',class:'plot-hit','data-step-id':s.id,role:'button',tabindex:0,'aria-label':s.name+' '+stateName[getState(s.id)]+' · 查看详细天气和打卡'});
-      const title=svg('title',{},s.name+' · '+stateName[getState(s.id)]);hit.append(title);
+    rows.forEach(({d,s},i)=>{
+      const hit=svg('rect',{x:i*STEP,y:30,width:STEP,height:H-30,fill:'transparent',class:'plot-hit','data-step-id':s.id,role:'button',tabindex:0,'aria-label':s.name+' '+stateName[getState(s.id)]+' · 查看详细天气和打卡'});
+      hit.append(svg('title',{},s.name+' · '+stateName[getState(s.id)]));
       hit.addEventListener('click',()=>openPoint(d,s));hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPoint(d,s)}});chart.append(hit);
     });
-    return chart;
+    return {axis,chart,width:W};
   }
   function renderWeather(w){
     const mount=document.querySelector('#wx');if(!mount||!DATA.plan)return false;
+    const old=mount.querySelector('.wx-scroll'),oldScroll=old?.scrollLeft??0,changed=lastPick!==pick;
+    lastPick=pick;
     const metrics=el('div',null,'weather-metrics');metrics.setAttribute('role','group');metrics.setAttribute('aria-label','天气指标');
     for(const [k,v] of Object.entries(specs)){const b=btn(v.label,()=>{metric=k;renderWeather(curr())});b.setAttribute('aria-pressed',String(metric===k));metrics.append(b)}
-    const info=el('p','点击图中任一点或地名：查看天气、打卡、添加照片与感想。绿色已经过，灰色已跳过。','wx-help');
-    mount.replaceChildren(metrics,info);
-    const days=DATA.plan.days.filter(d=>pick==='all'||pick===d.id);
-    for(const d of days){
-      const card=el('article',null,'wx-card'),head=el('div',null,'wx-card-head'),label=el('strong',d.title),day=el('small','D'+d.id.slice(1)+' · '+rowDate(d.date));
-      head.append(label,day);
-      const legend=el('div',null,'wx-legend wx-weather-row');
-      for(const [,color,label] of specs[metric].series){const k=el('b','● '+label);k.style.color=color;legend.append(k)}
-      const rows=d.steps.map(s=>w?.data?.[weatherKey(s)]?.[d.date]);
-      const points=el('div',null,'wx-points');points.style.gridTemplateColumns='repeat('+d.steps.length+',minmax(0,1fr))';
-      d.steps.forEach((s,i)=>{const state=getState(s.id),b=btn(null,()=>openPoint(d,s),'wx-point');b.dataset.stepId=s.id;b.dataset.state=state;
-        b.append(el('strong',weatherKey(s)),el('small',state==='visited'?'✓ 已经过':state==='skipped'?'× 已跳过':rows[i]?wxDesc(rows[i].weather_code):'未覆盖'));
-        b.setAttribute('aria-label',s.name+' '+stateName[state]+' 查看天气、打卡及日记');points.append(b)});
-      card.append(head,legend,plot(d,rows),points);mount.append(card);
-    }
-    const backup=btn('导出 / 导入私有日记',openBackup);backup.className='backup-desktop';mount.append(backup);
+    const info=el('p','左右滑动查看五天沿途天气 · 点击图中任一点或地名，查看详情、打卡、照片与感想。','wx-help');
+    const rows=[],days=[];for(const d of DATA.plan.days){days.push({d,start:rows.length,count:d.steps.length});for(const s of d.steps)rows.push({d,s,wx:w?.data?.[weatherKey(s)]?.[d.date]})}
+    const card=el('article',null,'wx-card wx-full-chart'),head=el('div',null,'wx-card-head'),title=el('strong','五日沿途天气 · 23 站'),legend=el('div',null,'wx-legend');
+    for(const [,color,l] of specs[metric].series){const k=el('b','● '+l);k.style.color=color;legend.append(k)}head.append(title,legend);
+    const dateNav=el('div',null,'wx-days');dateNav.setAttribute('aria-label','跳转日期');const dayButtons=[];
+    const graph=plot(rows,days),graphRow=el('div',null,'wx-graph-row'),fixed=el('div',null,'wx-fixed-axis'),scroll=el('div',null,'wx-scroll'),canvas=el('div',null,'wx-canvas');scroll.tabIndex=0;scroll.setAttribute('aria-label','沿路线左右滚动的完整天气图');
+    fixed.append(graph.axis);canvas.style.width=graph.width+'px';canvas.append(graph.chart);scroll.append(canvas);graphRow.append(fixed,scroll);
+    const points=el('div',null,'wx-points');points.style.gridTemplateColumns='repeat('+rows.length+','+STEP+'px)';
+    rows.forEach(({d,s,wx},i)=>{const state=getState(s.id),b=btn(null,()=>openPoint(d,s),'wx-point');b.dataset.stepId=s.id;b.dataset.state=state;b.style.setProperty('--point-color',COLORS[d.id]);if(days.some(x=>x.start===i))b.classList.add('wx-day-start');
+      b.append(el('strong',weatherKey(s)),el('small',state==='visited'?'✓ 已经过':state==='skipped'?'× 已跳过':wx?wxDesc(wx.weather_code):'未覆盖'));
+      b.setAttribute('aria-label',s.name+' '+stateName[state]+' 查看天气、打卡及日记');points.append(b)});canvas.append(points);
+    const goDay=entry=>scroll.scrollTo({left:entry.start*STEP,behavior:'smooth'});
+    for(const entry of days){const b=btn('D'+entry.d.id.slice(1)+' '+rowDate(entry.d.date),()=>goDay(entry));b.type='button';b.style.setProperty('--day-accent',COLORS[entry.d.id]);b.setAttribute('aria-pressed','false');dateNav.append(b);dayButtons.push(b)}
+    const nav=el('div',null,'wx-scroll-nav'),back=btn('‹ 向左',()=>scroll.scrollBy({left:-Math.max(STEP*2,scroll.clientWidth*.82),behavior:'smooth'})),forward=btn('向右 ›',()=>scroll.scrollBy({left:Math.max(STEP*2,scroll.clientWidth*.82),behavior:'smooth'})),now=el('span','','wx-scroll-label');now.setAttribute('aria-live','polite');nav.append(back,now,forward);
+    const sync=()=>{const x=scroll.scrollLeft/STEP+0.1;let idx=0;days.forEach((v,i)=>{if(v.start<=x)idx=i});dayButtons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));now.textContent=days[idx].d.title;back.disabled=scroll.scrollLeft<2;forward.disabled=scroll.scrollLeft>=scroll.scrollWidth-scroll.clientWidth-2};
+    scroll.addEventListener('scroll',sync,{passive:true});
+    card.append(head,dateNav,graphRow,nav);
+    const backup=btn('导出 / 导入私有日记',openBackup);backup.className='backup-desktop';mount.replaceChildren(metrics,info,card,backup);
+    const target=days.find(x=>x.d.id===pick);scroll.scrollLeft=changed&&target?target.start*STEP:oldScroll;sync();
     return true;
   }
   function database(){
