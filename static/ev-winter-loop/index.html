@@ -34,6 +34,7 @@ html.map-view,html.map-view body{height:100%;overflow:hidden;overscroll-behavior
 #route-external iframe{flex:1 1 0;min-height:0;width:100%;border:0;background:#e6efed}
 @media(max-width:600px){#route-tools .route-provider{min-height:42px}.amap-toolbar{font-size:.82rem}.amap-hint{font-size:.74rem}}
 </style>
+<link rel="stylesheet" href="./journey.css?v=20261224-1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" media="print" onload="this.media='all'">
 </head>
 <body>
@@ -55,7 +56,8 @@ html.map-view,html.map-view body{height:100%;overflow:hidden;overscroll-behavior
   </div>
  </div>
  <div class="map-stage"><div id="map" tabindex="0" aria-label="可拖动和缩放的路线地图" hidden></div><div id="fallback" role="img" aria-label="线路示意图">正在加载线路…</div><div id="route-external" hidden></div></div>
- <div class="map-footer"><div class="layers"><label class="toggle"><input id="alt" type="checkbox" checked>备用路线</label><label class="toggle"><input id="chargers" type="checkbox" checked>充电点</label><label class="toggle"><input id="done" type="checkbox" checked>已走路段</label><a id="trip-jump" href="#trip">看行程 ↓</a></div><div id="mapstatus" class="map-status" aria-live="polite">加载路线中…</div><div id="legend" class="legends"></div></div>
+ <div class="map-footer"><div class="layers"><label class="toggle"><input id="alt" type="checkbox" checked>备用路线</label><label class="toggle"><input id="chargers" type="checkbox" checked>充电点</label><label class="toggle"><input id="done" type="checkbox" checked>已走路段</label><a id="trip-jump" href="#trip">看行程 ↓</a></div><div id="mapstatus" class="map-status" aria-live="polite">加载路线中…</div><div id="legend" class="legends"></div><div class="journey-key"><span>● 待经过</span><span class="visited">✓ 已经过</span><span class="skipped">× 已跳过</span><span>分日地图可点击节点打卡</span></div></div>
+ <dialog id="checkpoint-dialog" class="checkpoint-dialog" aria-labelledby="checkpoint-title"><div id="checkpoint-content"></div></dialog>
 </section>
 <aside class="panel pad" id="trip">
  <p class="eyebrow">每日行程</p><h2 id="title">线路与补电</h2><div id="legs"></div>
@@ -64,9 +66,11 @@ html.map-view,html.map-view body{height:100%;overflow:hidden;overscroll-behavior
 </aside>
 <section class="panel pad" id="weather"><div class="bar"><h2>沿线天气</h2><button id="refresh">刷新天气</button></div><p id="trend" class="info"></p><div id="wxstatus" class="small" aria-live="polite"></div><div id="wx" class="wx"></div><p class="small hint">8–16 天只看趋势，7 天内再看逐日变化。阵风和降雪量是全天网格预估，请在出发前再看短期预警及道路通告。</p></section>
 </main><footer id="sources" class="footer"></footer>
+<nav class="mobile-nav" aria-label="页面快捷导航"><a href="#mapframe">🗺 地图</a><a href="#weather">🌡 天气图</a><a href="#trip">✓ 行程</a><button id="journal-backup" type="button">▣ 备份日记</button></nav>
 </div>
 <noscript>请启用 JavaScript 查看分日地图。路线仅作规划，出发前请用实时导航核对通行和补电。</noscript>
-<script src="./app.js?v=20261216-4"></script>
+<script src="./journey.js?v=20261224-1"></script>
+<script src="./app.js?v=20261224-1"></script>
 <script src="./amap.js?v=20261216-3" defer></script>
 <script async src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" onload="window.dispatchEvent(new Event('ev:leaflet'))"></script>
 </body></html>

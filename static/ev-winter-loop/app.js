@@ -12,6 +12,16 @@ const own=(obj,key)=>Object.prototype.hasOwnProperty.call(obj,key);
 let local=Object.create(null),storageOK=true;
 try{const saved=JSON.parse(window.localStorage.getItem(STORAGE)||'{}');if(saved&&typeof saved==='object')for(const [k,v] of Object.entries(saved)){if(/^d[1-5]-(?:start|p[1-5])$/.test(k)&&['visited','skipped'].includes(v))local[k]=v}}catch{storageOK=false}
 const getState=id=>own(local,id)?local[id]:'pending';
+function setCheckpointState(id,state){
+ if(!DATA.plan?.days.some(d=>d.steps.some(s=>s.id===id))||!['pending','visited','skipped'].includes(state))return false;
+ if(state==='pending')delete local[id];else local[id]=state;
+ try{window.localStorage.setItem(STORAGE,JSON.stringify(local));storageOK=true}catch{storageOK=false}
+ const open=new Set([...document.querySelectorAll('#legs .step[data-step-id] details[open]')].map(x=>x.closest('.step').dataset.stepId));
+ renderSide();
+ if(open.size)for(const elt of document.querySelectorAll('#legs .step[data-step-id] details'))elt.open=open.has(elt.closest('.step').dataset.stepId);
+ drawMap(false);renderWx();window.evJourney?.updateState();
+ return storageOK;
+}
 const stateName={pending:'待经过',visited:'已经过',skipped:'已跳过'};
 const use=(s)=>qs(s).checked;
 const rowDate=(d)=>d.slice(5).replace('-', '/');
@@ -56,6 +66,7 @@ function renderWx(){
  if(!DATA.plan)return;
  const current=liveWx??DATA.weather;
  qs('#wxstatus').textContent=current?.fetched_at?'模型数据取得时间（北京时间）：'+new Date(current.fetched_at).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false})+(liveWx?' · 本次页面实时读取':' · 已保存快照'):'逐日数据暂未取得；仅显示国家气候中心区域趋势。';
+ if(window.evJourney?.renderWeather(current))return;
  const tab=txt('table');const head=txt('tr');['日期','节点','天气 / 最低—最高','降雪','阵风','参考级别'].forEach(s=>head.append(txt('th',s)));tab.append(head);
  const today=current?.model_date??bjDate();for(const d of DATA.plan.days.filter(x=>pick==='all'||pick===x.id)){
   for(const n of d.weather){const x=current?.data?.[n]?.[d.date], lead=datesBetween(x?._model_date??today,d.date);
@@ -107,13 +118,21 @@ function drawMap(force=true){
    const label=node('title',{});label.textContent=(c.approximate?'已完成走廊（位置示意）':'已确认走完')+(c.label?' · '+c.label:'');line.append(label);svg.append(line);
   }
   if(use('#chargers'))for(const name of new Set(stations.map(s=>s.near))){const p=DATA.plan.weatherPoints[name];if(!p)continue;const [x,y]=xy([p[1],p[0]]);if(x<0||y<0||x>700||y>490)continue;const c=node('circle',{cx:x,cy:y,r:4,fill:'#143a47',stroke:'white'});const t=node('text',{x:x+5,y:y+4,'font-size':11,fill:'#132e3b'});t.textContent=name;svg.append(c,t)}
+  if(day)for(const [i,s] of day.steps.entries()){
+   if(!s.position)continue;const [x,y]=xy([s.position[1],s.position[0]]),state=getState(s.id);
+   const pin=node('g',{role:'button',tabindex:0,'aria-label':s.name+' '+stateName[state],'data-step-id':s.id,style:'cursor:pointer'});
+   pin.append(node('circle',{cx:x,cy:y,r:13,fill:state==='visited'?'#078548':state==='skipped'?'#64748b':COLORS[day.id],stroke:'white','stroke-width':2}));
+   const t=node('text',{x,y:y+4,'text-anchor':'middle','font-size':11,fill:'white','font-weight':'bold'});t.textContent=state==='visited'?'✓':state==='skipped'?'×':String(i+1);pin.append(t);
+   const title=node('title',{});title.textContent=s.name+' · '+stateName[state];pin.append(title);
+   const open=()=>window.evJourney?.openPoint(day,s);pin.addEventListener('click',open);pin.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}});svg.append(pin);
+  }
   f.append(svg);qs('#mapstatus').textContent='互动底图未加载；已显示当前筛选的线路示意。';return
  }
  drawn?.remove();drawn=L.featureGroup().addTo(map);
  const order=[...entries].sort((a,b)=>Number(a[0][0]==='d')-Number(b[0][0]==='d'));
  for(const [k,r] of order){const isAlt=k[0]==='a',day=DATA.plan.days.find(d=>d.id===k);
   for(const l of r.legs?.length?r.legs:[r]){if(!isAlt)L.geoJSON(l.geo,{interactive:false,style:{color:'#fff',opacity:.94,weight:10}}).addTo(drawn);const layer=L.geoJSON(l.geo,{style:{color:COLORS[k]??'#454a50',opacity:isAlt ? .85 : 1,weight:isAlt?5:6,lineJoin:'round',dashArray:isAlt||l.schematic?'9 7':null}});
-  layer.bindTooltip(safe(day?.title??label[k]??'备用路线')+(l.schematic?' · 高速走廊示意':'')).addTo(drawn)}
+  layer.bindTooltip(safe(day?.title??label[k]??'备用路线')+(l.schematic?' · 高速走廊示意':'')).addTo(drawn);if(day&&pick==='all')layer.on('click',()=>selectDay(day.id))}
  }
  for(const c of shown)L.geoJSON(c.geo,{style:{color:'#078548',weight:7,dashArray:c.approximate?'7 5':null}})
   .bindTooltip(safe((c.approximate?'已完成走廊（位置示意）':'已确认走完')+(c.label?' · '+c.label:''))).addTo(drawn);
@@ -130,10 +149,19 @@ function drawMap(force=true){
   if(!s.position)continue;
   const state=getState(s.id),content=txt('div');content.append(txt('strong',(i+1)+'. '+s.name),txt('p',s.action),txt('small',stateName[state]));
   content.append(document.createElement('br'),anchor(amap(s.query),'高德查看'));
+  if(window.evJourney){const detail=txt('button','地点详情 · 打卡 / 日记','pin-detail');detail.type='button';detail.onclick=()=>window.evJourney.openPoint(day,s);content.append(detail);}
   const charging=nearby.get(s.id);if(charging){content.append(document.createElement('hr'),charging)}
   const pinName=s.name+(charging?' · 充电候选':'');
-  L.marker(s.position,{icon:L.divIcon({className:'step-pin '+state,html:String(i+1)+(charging?'<span class="charge-dot">⚡</span>':''),iconSize:[30,30],iconAnchor:[15,15]}),title:pinName,alt:pinName})
+  const adjacent=txt('div',null,'nearby-pins');content.append(adjacent);
+  const marker=L.marker(s.position,{icon:L.divIcon({className:'step-pin '+state,html:(state==='visited'?'✓':state==='skipped'?'×':String(i+1))+(charging?'<span class="charge-dot">⚡</span>':''),iconSize:[30,30],iconAnchor:[15,15]}),title:pinName,alt:pinName,zIndexOffset:500,riseOnHover:true})
    .bindTooltip(safe(s.name),{className:'way-label',direction:'right',offset:[10,0]}).bindPopup(content).addTo(drawn);
+  marker.on('popupopen',()=>{
+   adjacent.replaceChildren();const a=map.latLngToContainerPoint(s.position);
+   const others=day.steps.filter(q=>q.id!==s.id&&q.position&&a.distanceTo(map.latLngToContainerPoint(q.position))<48);
+   if(others.length&&window.evJourney){adjacent.append(txt('small','附近打卡点'));
+    for(const q of others){const b=txt('button',q.name+' · '+stateName[getState(q.id)],'pin-detail adjacent-detail');b.type='button';b.onclick=()=>window.evJourney.openPoint(day,q);adjacent.append(b)}
+   }
+  });
  }
  if(force&&drawn.getLayers().length){map.invalidateSize();const b=drawn.getBounds();if(b.isValid())map.fitBounds(b,{padding:[29,29],maxZoom:10})}
  const count=entries.filter(([,r])=>r.schematic).length;qs('#mapstatus').textContent='⚡ 充电候选 · 深灰虚线为备用。'+(count?' 虚线主线仅示意计划走廊。':' 彩线是规划路径；仅供参考，实际导航为准。');
@@ -147,7 +175,7 @@ function renderSteps(d,div){
  const countsLine=txt('p',null,'small');countsLine.id='check-message';countsLine.setAttribute('aria-live','polite');div.append(countsLine);updateCountsAfterMount(d,countsLine);
  const list=txt('ol',null,'checklist');
  for(const [i,s] of d.steps.entries()){
-  const li=txt('li',null,'step'),fold=txt('details'),sum=txt('summary'),badge=txt('span',null,'step-status');
+  const li=txt('li',null,'step'),fold=txt('details'),sum=txt('summary'),badge=txt('span',null,'step-status');li.dataset.stepId=s.id;
   sum.append(txt('span',i+1,'step-index'),txt('span',s.name),badge,txt('small',s.phase+' · '+s.type+(s.optional?' · 可选':'')));
   fold.append(sum,txt('p',s.action),txt('p',s.detail,'small'));if(i===Math.max(0,d.steps.findIndex(x=>getState(x.id)==='pending')))fold.open=true;
   const ch=DATA.plan.stations.filter(x=>x.day===d.id&&(x.name===s.name||x.near===s.name)),ul=txt('ul',null,'charger-links');
@@ -156,11 +184,12 @@ function renderSteps(d,div){
   const lab=txt('label');lab.append(cb,document.createTextNode('已经过'));cb.setAttribute('aria-label',s.name+'：已经过');
   const skip=txt('button','跳过'),loc=txt('button','地图定位');loc.hidden=!map||!s.position;loc.className='locate';
   const paint=()=>{const k=getState(s.id);li.dataset.state=k;cb.checked=k==='visited';badge.textContent=stateName[k];skip.textContent=k==='skipped'?'撤销跳过':'跳过';skip.setAttribute('aria-label',skip.textContent+' '+s.name)};
-  const change=k=>{if(k==='pending')delete local[s.id];else local[s.id]=k;try{window.localStorage.setItem(STORAGE,JSON.stringify(local));storageOK=true}catch{storageOK=false}paint();updateCounts(d);drawMap(false)};
+  const change=k=>setCheckpointState(s.id,k);
   cb.onchange=()=>change(cb.checked?'visited':'pending');
   skip.onclick=()=>change(getState(s.id)==='skipped'?'pending':'skipped');
   loc.onclick=()=>{map.setView(s.position,Math.max(map.getZoom(),10));qs('#map').focus({preventScroll:true});qs('#mapframe').scrollIntoView({block:'nearest',behavior:'smooth'})};
-  actions.append(lab,skip,loc,anchor(amap(s.query),'高德查看'));li.append(fold,actions);paint();list.append(li);
+  const diary=txt('button','日记 / 照片');diary.type='button';diary.className='diary-btn';diary.onclick=()=>window.evJourney?.openPoint(d,s);
+  actions.append(lab,skip,loc,diary,anchor(amap(s.query),'高德查看'));li.append(fold,actions);paint();list.append(li);
  }
  div.append(list);
 }
